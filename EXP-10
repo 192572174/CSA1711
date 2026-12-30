@@ -1,0 +1,67 @@
+from queue import PriorityQueue
+
+initial_state = (1, 2, 3, 5, 6, 0, 7, 8, 4)
+goal_state = (1, 2, 3, 5, 8, 6, 0, 7, 4)
+
+def heuristic(state):
+    distance = 0
+    for i in range(3):
+        for j in range(3):
+            tile = state[i * 3 + j]
+            if tile != 0:
+                goal_idx = goal_state.index(tile)
+                x, y = goal_idx // 3, goal_idx % 3
+                distance += abs(x - i) + abs(y - j)
+    return distance
+
+def successors(state):
+    result = []
+    i = state.index(0)
+    if i % 3 != 0:  # Slide tile to the left
+        new_state = list(state)
+        new_state[i], new_state[i - 1] = new_state[i - 1], new_state[i]
+        result.append(tuple(new_state))
+    if i % 3 != 2:  # Slide tile to the right
+        new_state = list(state)
+        new_state[i], new_state[i + 1] = new_state[i + 1], new_state[i]
+        result.append(tuple(new_state))
+    if i // 3 != 0:  # Slide tile up
+        new_state = list(state)
+        new_state[i], new_state[i - 3] = new_state[i - 3], new_state[i]
+        result.append(tuple(new_state))
+    if i // 3 != 2:  # Slide tile down
+        new_state = list(state)
+        new_state[i], new_state[i + 3] = new_state[i + 3], new_state[i]
+        result.append(tuple(new_state))
+    return result
+
+def solve(initial_state):
+    frontier = PriorityQueue()
+    frontier.put((heuristic(initial_state), [initial_state]))
+    explored = set()
+    
+    while not frontier.empty():
+        _, path = frontier.get()
+        state = path[-1]
+        
+        if state == goal_state:
+            return path
+            
+        explored.add(state)
+        
+        for successor in successors(state):
+            if successor not in explored:
+                new_path = path + [successor]
+                priority = heuristic(successor) + len(new_path)
+                frontier.put((priority, new_path))
+    return None
+
+solution = solve(initial_state)
+
+if solution:
+    for step in solution:
+        for i in range(0, 9, 3):
+            print(step[i], step[i + 1], step[i + 2])
+        print()
+else:
+    print("The puzzle is unsolvable.")
